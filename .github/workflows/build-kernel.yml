@@ -275,6 +275,7 @@ jobs:
             git clone https://github.com/Jbub5/connectivity.git --depth=1
             cd $GITHUB_WORKSPACE/kernel_workspace/android-kernel
         fi
+        sed -i 's/if ((id == 1) || (id == 6) || (id == 8))/if (0)/g' drivers/i2c/busses/i2c-mtk.c
 
     - name: Setup ccache
       if: env.ENABLE_CCACHE == 'true'
