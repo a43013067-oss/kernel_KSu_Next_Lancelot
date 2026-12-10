@@ -168,8 +168,9 @@ jobs:
       if: env.ENABLE_KERNELSU == 'true'
       run: |
         cd $GITHUB_WORKSPACE/kernel_workspace/android-kernel
-        REPO="SukiSU-Ultra/SukiSU-Nova"
-        curl -LSs "https://githubusercontent.com{REPO}/main/kernel/setup.sh" | bash -s susfs-main
+        GH_RAW="https://raw.githubusercontent.com"
+        REPO_PATH="SukiSU-Ultra/SukiSU-Nova/main/kernel/setup.sh"
+        curl -LSs "${GH_RAW}/${REPO_PATH}" | bash -s susfs-main
         GITLAB_URL="https://gitlab.com"
         git clone --depth=1 "${GITLAB_URL}/simonpunk/susfs4ksu.git" -b kernel-4.14 susfs
         cp susfs/kernel_patches/fs/* fs/
