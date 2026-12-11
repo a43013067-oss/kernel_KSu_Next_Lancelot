@@ -169,10 +169,12 @@ jobs:
       run: |
         cd $GITHUB_WORKSPACE/kernel_workspace/android-kernel
         GH_SITE="https://github.com"
-        git clone --depth=1 "${GH_SITE}/SukiSU-Nova/SukiSU-Nova.git" -b nongki KernelSU
+        git clone "${GH_SITE}/SukiSU-Nova/SukiSU-Nova.git" -b builtin KernelSU
+        cd KernelSU && git checkout $(git rev-list -n 1 --before="2026-10-01" builtin) && cd ..
         ln -sf "$(pwd)/KernelSU/kernel" drivers/kernelsu
         grep -q "kernelsu" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
         grep -q "kernelsu" drivers/Kconfig || sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+        sed -i 's|#include <linux/static_call.h>|// #include <linux/static_call.h>|g' KernelSU/kernel/kernel_includes.h
         if [ -d KernelSU ]; then
             KSU_VERSION="_$(cd KernelSU && expr $(/usr/bin/git rev-list --count HEAD) + 10200)"
         else
@@ -224,7 +226,7 @@ jobs:
                       CONFIG_KPM=n \
                       CONFIG_KALLSYMS=y \
                       CONFIG_KALLSYMS_ALL=y \
-                      CONFIG_KPM=y \
+                      CONFIG_KPM=n \
                       CONFIG_KALLSYMS=y \
                       CONFIG_KALLSYMS_ALL=y \
                       CONFIG_BPF=y \
